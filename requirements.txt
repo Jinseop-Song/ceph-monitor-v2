@@ -1,0 +1,5 @@
+pandas
+PyJWT
+Requests==2.33.1
+schedule==1.2.2
+urllib3==1.26.5

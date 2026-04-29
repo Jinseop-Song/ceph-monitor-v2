@@ -4,7 +4,7 @@ LABEL maintainer=jssong@somansa.com
 
 WORKDIR /app
 
-COPY ceph_monitor /app
+COPY ceph_monitor_v2 /app
 
 COPY requirements.txt /app
 

@@ -15,9 +15,9 @@ class AlertManager:
         
         # 설정값 매핑
         self.cooldown_map = {
-            "CLUSTER_ALERT": self.config.cd_cluster,
-            "CONN_ERR": self.config.cd_conn,
-            "AUTH_ERR": self.config.cd_auth
+            "CLUSTER_ALERT": self.config.cd_cluster_min,
+            "CONN_ERR": self.config.cd_conn_min,
+            "AUTH_ERR": self.config.cd_auth_min
         }
 
     def _should_send(self, alert_type: str) -> bool:
