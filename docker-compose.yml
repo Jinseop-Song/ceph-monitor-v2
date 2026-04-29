@@ -1,0 +1,12 @@
+version: '3'
+services:
+  ceph_monitor:
+    image: ceph_monitor:3.3
+    restart: always
+    volumes:
+      - /etc/localtime:/etc/localtime:ro
+      - /etc/timezone:/etc/timezone:ro
+      - /root/ceph-monitor/ceph_monitor:/app
+      - /root/ceph-monitor/ceph_monitor/ceph_monitor.conf:/app/ceph_monitor.conf
+    network_mode: host
+    container_name: ceph_monitor
