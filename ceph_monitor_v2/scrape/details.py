@@ -5,32 +5,32 @@ import subprocess
 import pandas as pd
 from datetime import datetime
 
-def get_osd_df(active_mgr_ip, token_heders):
-    osd_df_url = f"https://{active_mgr_ip}:8443/api/osd"
-    try:
-        osd_df_response = requests.get(osd_df_url, headers=token_heders, verify=False, timeout=5)
-        if osd_df_response.status_code == 200:
-            osd_df_raw_data = osd_df_response.json()
-        refined_data = []
-        for osd in osd_df_raw_data:
-            stats = osd.get('osd_stats', {})
-            kb = stats.get('kb', 0)
-            kb_used = stats.get('kb_used', 0)
+# def get_osd_df(active_mgr_ip, token_heders):
+#     osd_df_url = f"https://{active_mgr_ip}:8443/api/osd"
+#     try:
+#         osd_df_response = requests.get(osd_df_url, headers=token_heders, verify=False, timeout=5)
+#         if osd_df_response.status_code == 200:
+#             osd_df_raw_data = osd_df_response.json()
+#         refined_data = []
+#         for osd in osd_df_raw_data:
+#             stats = osd.get('osd_stats', {})
+#             kb = stats.get('kb', 0)
+#             kb_used = stats.get('kb_used', 0)
             
-            refined_data.append({
-                'id': osd.get('id'),
-                'status': osd.get('state', ['unknown', 'unknown'])[1],
-                'crush_weight': osd.get('tree', {}).get('crush_weight', 0.0),
-                'percent_use': (kb_used / kb * 100) if kb > 0 else 0.0
-            })
+#             refined_data.append({
+#                 'id': osd.get('id'),
+#                 'status': osd.get('state', ['unknown', 'unknown'])[1],
+#                 'crush_weight': osd.get('tree', {}).get('crush_weight', 0.0),
+#                 'percent_use': (kb_used / kb * 100) if kb > 0 else 0.0
+#             })
             
-            # 리스트를 데이터프레임으로 변환하여 반환
-            return pd.DataFrame(refined_data)
-    except Exception as e:
-        print(f"OSD API Error: {e}")
+#             # 리스트를 데이터프레임으로 변환하여 반환
+#             return pd.DataFrame(refined_data)
+#     except Exception as e:
+#         print(f"OSD API Error: {e}")
     
-    # 에러 발생 시 빈 데이터프레임 반환
-    return pd.DataFrame()
+#     # 에러 발생 시 빈 데이터프레임 반환
+#     return pd.DataFrame()
 
 def bytes_to_gigabytes(bytes_value):
     return bytes_value / (1024 ** 3)
@@ -98,7 +98,7 @@ def main(active_mgr_ip, token_headers):
     pg_info_str = get_pg_status(active_mgr_ip, token_headers)
     total_avail_gb, total_gb, total_used_raw_gb = get_cluster_capacity(active_mgr_ip, token_headers)
     osd_in_count, osd_up_count = get_osd_status(active_mgr_ip, token_headers)
-    osd_df = get_osd_df(active_mgr_ip, token_headers)
+    #osd_df = get_osd_df(active_mgr_ip, token_headers)
 
     # 3. 데이터 패키징
     return {
@@ -107,8 +107,8 @@ def main(active_mgr_ip, token_headers):
         "total_gb": total_gb or 1,
         "total_used_raw_gb": total_used_raw_gb or 0,
         "osd_in_count": osd_in_count or 0,
-        "osd_up_count": osd_up_count or 0,
-        "osd_df": osd_df,
+        "osd_up_count": osd_up_count or 0
+        #"osd_df": osd_df,
         # "health_detail_raw": health_detail_raw
         }
 

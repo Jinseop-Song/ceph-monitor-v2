@@ -59,14 +59,12 @@ class SlackBotNotifier(SlackNotifierBase):
             parent_ts = bot_request.json().get("ts") # 부모 메시지의 타임스탬프 ID
             
             # 헬스 로그 및 OSD DF 원본 데이터 추출 (Scraper에서 담아줘야 함)
-            health_log = more_info.get("health_detail_raw", "상세 헬스 로그 데이터가 없습니다.")
             osd_df_log = more_info.get("osd_df_raw", "상세 OSD DF 데이터가 없습니다.")
 
             # 슬랙 메시지 글자 수 제한(약 4000자)을 고려하여 안전하게 슬라이싱
             # 코드 블록(```)을 사용해 가독성 확보
             thread_text = (
                 f"📄 *Ceph Health Detail Full Log*\n"
-                f"{health_log}\n"
                 f"{osd_df_log}")
 
             thread_payload = {
@@ -84,40 +82,35 @@ class SlackWebhookNotifier(SlackNotifierBase):
 
     
     def send(self, severity, detail, more_info=None):
-        payload = self._create_payload(severity, detail, self.channel_id, more_info)
-        webhook_request = requests.post(self.url, json=payload, timeout=10)
+            payload = self._create_payload(severity, detail, self.channel_id, more_info)
+            
+            try:
+                # 1. 첫 번째 요청 (메인 알림) - try 안으로 이동
+                print(f"DEBUG: Sending main alert to {self.url}")
+                webhook_request = requests.post(self.url, json=payload, timeout=10)
+                webhook_request.raise_for_status() # 200이 아니면 에러 발생
 
-        if webhook_request.status_code == 200 and more_info:
-            # 헬스 로그 및 OSD DF 원본 데이터 추출
-            # health_log = more_info.get("health_detail_raw", "상세 헬스 로그 데이터가 없습니다.")
-            osd_df = more_info.get("osd_df")
-            # DataFrame이 존재하는지 확인하고, 있다면 문자열 표로 변환
-            if osd_df is not None and not osd_df.empty:
-                osd_df_log = osd_df.to_string(index=False)
-            else:
-                osd_df_log = "데이터가 없거나 빈 상태입니다."
+                # # 2. 두 번째 요청 (상세 데이터)
+                # if webhook_request.status_code == 200 and more_info:
+                #     osd_df = more_info.get("osd_df")
+                #     osd_df_log = osd_df.to_string(index=False) if (osd_df is not None and not osd_df.empty) else "데이터 없음"
 
-            # --- 2-1. Health Detail 블록킷 전송 ---
-            health_payload = {
-                "channel": self.channel_id,
-                "username": "ceph_monitor_bot",
-                "icon_emoji": ":ceph_logo:",
-                "blocks": [
-                    {
-                        "type": "header",
-                        "text": {"type": "plain_text", "text": "Ceph Health Details", "emoji": True}
-                    },
-                    {"type": "divider"},
-                    # {
-                    #     "type": "section",
-                    #     "text": {"type": "mrkdwn", "text": f"```\n{health_log}\n```"}
-                    # },
-                    {"type": "divider"},
-                    {
-                        "type": "section",
-                        "text": {"type": "mrkdwn", "text": f"```\n{osd_df_log}\n```"}
-                    }
-                ]
-            }
+                #     health_payload = {
+                #         "channel": self.channel_id,
+                #         "username": "ceph_monitor_bot",
+                #         "icon_emoji": ":ceph_logo:",
+                #         "blocks": [
+                #             {"type": "header", "text": {"type": "plain_text", "text": "Ceph Health Details", "emoji": True}},
+                #             {"type": "divider"},
+                #             {"type": "section", "text": {"type": "mrkdwn", "text": f"```\n{osd_df_log}\n```"}}
+                #         ]
+                #     }
+                    
+                #     print(f"DEBUG: Sending detail alert to {self.url}")
+                #     detail_request = requests.post(self.url, json=health_payload, timeout=10)
+                #     detail_request.raise_for_status()
 
-            requests.post(self.url, json=health_payload, timeout=10)
+            except Exception as e:
+                # 이제 모든 에러가 여기서 잡히고 출력됨
+                print(f"CRITICAL ERROR: Failed to send to Slack!")
+                print(f"ERROR DETAILS: {str(e)}")
