@@ -26,4 +26,4 @@ def main(active_mgr_ip, token_headers):
         return ceph_severity, ceph_detail.strip()
     
     else:
-        return None, None
+        raise RuntimeError(f"Health API returned {health_response.status_code}")

@@ -44,7 +44,7 @@ class SlackNotifierBase(BaseNotifier):
                 "elements": [{
                     "type": "button",
                     "text": {"type": "plain_text", "text": "🔍 대시보드에서 더보기", "emoji": True},
-                    "url": "https://10.110.0.105:8443/", # 실제 주소로 수정
+                    "url": "https://your-ceph-dashboard/", # config에서 주입 필요
                     "style": "primary"
                 }]
             })

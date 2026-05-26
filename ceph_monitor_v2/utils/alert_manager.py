@@ -6,19 +6,9 @@ logger = get_logger("AlertManager")
 
 class AlertManager:
     def __init__(self, notifier, config: CephConfig, state: CephState):
-        """
-        config에서 설정된 쿨다운 값을 가져와 사용합니다.
-        """
         self.notifier = notifier
         self.config = config
         self.state = state
-        
-        # 설정값 매핑
-        self.cooldown_map = {
-            "CLUSTER_ALERT": self.config.cd_cluster,
-            "CONN_ERR": self.config.cd_conn,
-            "AUTH_ERR": self.config.cd_auth
-        }
 
     def _should_send(self, alert_type: str) -> bool:
         last_time = self.state.last_alert_times.get(alert_type)

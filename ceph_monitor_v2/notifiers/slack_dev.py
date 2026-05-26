@@ -1,5 +1,4 @@
 import requests
-import io
 from .base import BaseNotifier
 
 class SlackNotifierBase(BaseNotifier):
